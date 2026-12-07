@@ -2,6 +2,7 @@
   "name": "flowshorts-clone",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "LoopShorts: an educational clone of FlowShorts, an AI faceless short-video generator with auto-posting",
   "workspaces": [
     "server",
@@ -17,7 +18,7 @@
     "concurrently": "^9.1.0"
   },
   "engines": {
-    "node": ">=22.13"
+    "node": "24.x"
   },
   "license": "MIT",
   "allowScripts": {

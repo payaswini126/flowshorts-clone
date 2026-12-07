@@ -25,7 +25,7 @@ FlowShorts is an AI platform that creates faceless short videos and auto-posts t
 - **Client:** React 18, TypeScript, Vite, React Router (view transitions), Lenis, Canvas 2D, Web Speech API, WebAudio, MediaRecorder.
 - **Server:** Node 24, Express, Zod validation, SQLite via the built-in `node:sqlite` (no native add-on to compile).
 - **Tests:** Vitest and Supertest (script writer, scheduling, API).
-- **Deploy:** Vercel services mode (Vite client at `/`, Express API at `/api`).
+- **Deploy:** Vercel: static Vite client at `/`, Express as one Vercel Function at `/api` (`api/index.ts`).
 
 ## Run locally
 ```bash
@@ -49,7 +49,10 @@ Requires Node 22.13 or newer (Node 24 recommended). No environment variables are
 | GET | `/api/stats` | Totals for the dashboard |
 
 ## Deploy on Vercel
-Import the repo into Vercel. `vercel.json` uses services mode: the Vite client is served at `/`, and the default-exported Express app (`server/src/app.ts`) is served at `/api`. The server runs on Node 24 (`engines`), and SQLite lives at `/tmp/loopshorts.db`, re-seeded automatically on a fresh instance, so demo data resets from time to time. No environment variables are required.
+1. Import `payaswini126/flowshorts-clone` in Vercel and name the project **flowshorts-clone**.
+2. **Framework Preset:** Other (or whatever Vercel shows; `vercel.json` sets `"framework": null`). **Root Directory:** `./` (leave it empty; do not pick `client` or `server`). Leave the build, output and install overrides off.
+3. **Environment variables:** none are required.
+4. Deploy. `vercel.json` installs with `npm install`, builds only the client (`npm run build`) and serves `client/dist`. The Express app runs as one Vercel Function, `api/index.ts`, which imports `server/src/app.ts`. `/api/*` is rewritten to that function (Express still sees the `/api/...` path), and every other path falls back to `index.html`.
 
 ## Live demo
 https://flowshorts-clone.vercel.app (to be imported on Vercel)
