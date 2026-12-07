@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { z } from 'zod';
 import { getDb, insertPost, insertVideo, PLATFORMS, publishDue, queueSeries, statsFor, type Platform } from './db/index.js';
 import { NICHES } from './services/facts.js';
+import { createSync, type SyncDb } from './wsync.js';
 import { LENGTHS, MUSIC_MOODS, VISUAL_STYLES, writeScript, type Script } from './services/script.js';
 
 type VideoRow = { id: number; title: string; niche: string; topic: string | null; length: number; style: string; music: string; voice: string | null; script: string; series_id: number | null; created_at: string };
@@ -64,6 +65,13 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors());
+  // The demo studio is one shared dataset; wsync keeps each browser's copy consistent across
+  // serverless instances (every instance has its own /tmp SQLite file; see wsync.ts).
+  app.use(createSync({
+    db: () => getDb() as unknown as SyncDb,
+    wsOf: () => 'studio',
+    tables: [{ name: 'channels' }, { name: 'series' }, { name: 'videos' }, { name: 'posts' }],
+  }).middleware);
   app.use(express.json({ limit: '64kb' }));
 
   app.get('/api/health', wrap((_req, res) => {

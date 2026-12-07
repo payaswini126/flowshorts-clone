@@ -1,3 +1,4 @@
+import { syncFetch } from './wsync';
 export interface CaptionWord { w: string; t: number }
 export interface Scene {
   index: number;
@@ -56,7 +57,7 @@ export interface Series { id: number; name: string; niche: string; postTime: str
 export interface Stats { videos: number; posted: number; scheduled: number; views: number; likes: number; shares: number; byPlatform: Record<Platform, number> }
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, { headers: { 'Content-Type': 'application/json' }, ...init });
+  const res = await syncFetch(`/api${path}`, { headers: { 'Content-Type': 'application/json' }, ...init });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body.issues?.join(', ') || body.error || `Request failed (${res.status})`);
